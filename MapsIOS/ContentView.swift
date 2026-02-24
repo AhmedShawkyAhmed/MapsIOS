@@ -10,19 +10,34 @@ import SwiftUI
 
 // Apple Map with markers
 struct AppleMapMarkersContentView: View {
-    @State private var region = MKCoordinateRegion(
-        center: CLLocationCoordinate2D(latitude: baseLat, longitude: baseLng),
-        span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
+    @State private var cameraPosition: MapCameraPosition = .region(
+        MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: 30.0444, longitude: 31.2357), // Cairo
+            span: MKCoordinateSpan(latitudeDelta: 0.22, longitudeDelta: 0.22)
+        )
     )
-
-    let spaces = generateNearbySpaces(count: 100)
+    
+    private let routePoints = generateCairoRoutePoints()
+    private var routeCoordinates: [CLLocationCoordinate2D] {
+        routePoints.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lng) }
+    }
 
     var body: some View {
-        Map(coordinateRegion: $region, annotationItems: spaces) { space in
-            MapMarker(
-                coordinate: CLLocationCoordinate2D(latitude: space.lat, longitude: space.lng),
-                tint: .blue
-            )
+        Map(position: $cameraPosition) {
+            MapPolyline(coordinates: routeCoordinates)
+                .stroke(.blue, lineWidth: 5)
+            
+            ForEach(routePoints) { point in
+                Annotation("Route Point", coordinate: CLLocationCoordinate2D(latitude: point.lat, longitude: point.lng)) {
+                    Circle()
+                        .fill(.white)
+                        .frame(width: 8, height: 8)
+                        .overlay {
+                            Circle()
+                                .stroke(.blue, lineWidth: 2)
+                        }
+                }
+            }
         }
         .ignoresSafeArea()
     }
@@ -40,10 +55,10 @@ struct AppleHeatMapContentView: View {
 
 // Google Maps with markers
 struct GoogleMapMarkerContentView: View {
-    let nearbySpaces = generateNearbySpaces(count: 100)
+    private let routePoints = generateCairoRoutePoints()
         
     var body: some View {
-        GoogleMapMarkers(spaces: nearbySpaces)
+        GoogleMapMarkers(spaces: routePoints)
             .edgesIgnoringSafeArea(.all)
     }
 }
@@ -64,4 +79,37 @@ struct InteractiveMapContentView: View {
     var body: some View {
         InteractiveWorldMap()
     }
+}
+
+private func generateCairoRoutePoints() -> [SpaceModel] {
+    // Route anchors around central Cairo and Giza.
+    let anchors: [CLLocationCoordinate2D] = [
+        .init(latitude: 29.9765, longitude: 31.1313), // Giza Pyramids
+        .init(latitude: 30.0131, longitude: 31.2089), // Cairo Tower
+        .init(latitude: 30.0444, longitude: 31.2357), // Downtown Cairo
+        .init(latitude: 30.0478, longitude: 31.2626), // Al Azhar Park area
+        .init(latitude: 30.0733, longitude: 31.2856), // Abbassia area
+        .init(latitude: 30.1120, longitude: 31.4000)  // Heliopolis side
+    ]
+    
+    let pointsPerSegment = 4
+    var route: [SpaceModel] = []
+    
+    for index in 0..<(anchors.count - 1) {
+        let start = anchors[index]
+        let end = anchors[index + 1]
+        
+        for step in 0..<pointsPerSegment {
+            let t = Double(step) / Double(pointsPerSegment)
+            let lat = start.latitude + ((end.latitude - start.latitude) * t)
+            let lng = start.longitude + ((end.longitude - start.longitude) * t)
+            route.append(SpaceModel(lat: lat, lng: lng))
+        }
+    }
+    
+    if let last = anchors.last {
+        route.append(SpaceModel(lat: last.latitude, lng: last.longitude))
+    }
+    
+    return route
 }

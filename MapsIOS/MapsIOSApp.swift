@@ -16,9 +16,9 @@ struct MapsIOSApp: App {
         WindowGroup {
 //                AppleMapMarkersContentView()
 //                AppleHeatMapContentView()
-//                GoogleMapMarkerContentView()
+                GoogleMapMarkerContentView()
 //                GoogleHeatMapContentView()
-            InteractiveMapContentView()
+//            InteractiveMapContentView()
         }
     }
 }

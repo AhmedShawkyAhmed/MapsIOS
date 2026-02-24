@@ -13,9 +13,9 @@ struct GoogleMapMarkers: UIViewRepresentable {
     let spaces: [SpaceModel]
     
     private let initialCameraPosition = GMSCameraPosition(
-        latitude: baseLat,
-        longitude: baseLng,
-        zoom: 12.0
+        latitude: 30.0444,
+        longitude: 31.2357,
+        zoom: 11.0
     )
 
     func makeUIView(context: Context) -> GMSMapView {
@@ -40,10 +40,26 @@ struct GoogleMapMarkers: UIViewRepresentable {
             let marker = GMSMarker()
             marker.position = CLLocationCoordinate2D(latitude: space.lat, longitude: space.lng)
             
-            marker.title = "Map Title"
+            marker.title = "Route Point"
             
             marker.map = mapView
         }
+        
+        let path = GMSMutablePath()
+        for space in spaces {
+            path.add(CLLocationCoordinate2D(latitude: space.lat, longitude: space.lng))
+        }
+        
+        let route = GMSPolyline(path: path)
+        route.strokeWidth = 5
+        route.strokeColor = .systemBlue
+        route.map = mapView
+        
+        var bounds = GMSCoordinateBounds()
+        for space in spaces {
+            bounds = bounds.includingCoordinate(CLLocationCoordinate2D(latitude: space.lat, longitude: space.lng))
+        }
+        mapView.moveCamera(GMSCameraUpdate.fit(bounds, withPadding: 32))
         
         return mapView
     }
