@@ -14,9 +14,9 @@ struct MapsIOSApp: App {
     
     var body: some Scene {
         WindowGroup {
-//                AppleMapMarkersContentView()
+                AppleMapMarkersContentView()
 //                AppleHeatMapContentView()
-                GoogleMapMarkerContentView()
+//                GoogleMapMarkerContentView()
 //                GoogleHeatMapContentView()
 //            InteractiveMapContentView()
         }

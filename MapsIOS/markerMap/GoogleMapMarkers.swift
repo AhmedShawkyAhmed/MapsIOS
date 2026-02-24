@@ -11,6 +11,7 @@ import GoogleMaps
 struct GoogleMapMarkers: UIViewRepresentable {
     
     let spaces: [SpaceModel]
+    private let markerColors: [UIColor] = [.systemRed, .systemBlue, .systemGreen, .systemOrange, .systemPink, .systemTeal, .systemIndigo, .systemYellow, .systemMint, .systemCyan]
     
     private let initialCameraPosition = GMSCameraPosition(
         latitude: 30.0444,
@@ -36,11 +37,12 @@ struct GoogleMapMarkers: UIViewRepresentable {
         // It's usually best to remove this line or set a proper range (e.g., 1.0 to 20.0).
         // mapView.setMinZoom(1.0, maxZoom: 1.0)
         
-        for space in spaces {
+        for (index, space) in spaces.enumerated() {
             let marker = GMSMarker()
             marker.position = CLLocationCoordinate2D(latitude: space.lat, longitude: space.lng)
             
             marker.title = "Route Point"
+            marker.icon = GMSMarker.markerImage(with: markerColors[index % markerColors.count])
             
             marker.map = mapView
         }

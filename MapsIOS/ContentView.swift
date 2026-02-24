@@ -18,6 +18,7 @@ struct AppleMapMarkersContentView: View {
     )
     
     private let routePoints = generateCairoRoutePoints()
+    private let markerColors: [Color] = [.red, .blue, .green, .orange, .pink, .teal, .indigo, .yellow, .mint, .cyan]
     private var routeCoordinates: [CLLocationCoordinate2D] {
         routePoints.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lng) }
     }
@@ -27,14 +28,15 @@ struct AppleMapMarkersContentView: View {
             MapPolyline(coordinates: routeCoordinates)
                 .stroke(.blue, lineWidth: 5)
             
-            ForEach(routePoints) { point in
+            ForEach(Array(routePoints.enumerated()), id: \.element.id) { index, point in
+                let markerColor = markerColors[index % markerColors.count]
                 Annotation("Route Point", coordinate: CLLocationCoordinate2D(latitude: point.lat, longitude: point.lng)) {
                     Circle()
-                        .fill(.white)
-                        .frame(width: 8, height: 8)
+                        .fill(markerColor)
+                        .frame(width: 11, height: 11)
                         .overlay {
                             Circle()
-                                .stroke(.blue, lineWidth: 2)
+                                .stroke(.white, lineWidth: 2)
                         }
                 }
             }
